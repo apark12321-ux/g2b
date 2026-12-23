@@ -3,6 +3,9 @@ import { FRESH_START } from "@/lib/fresh";
 import { db } from "@/lib/supabase";
 import { getSettings } from "@/lib/keywords";
 import { sameBidKey, isNewer } from "@/lib/g2b";
+import {getKnowledgeCompany} from '@/lib/company-store';
+import {emptyCompany} from '@/lib/company-schema.mjs';
+import {companyFit} from '@/lib/company-fit.mjs';
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +36,11 @@ export async function GET() {
     ]);
     const err = bids.error || runs.error;
     if (err) throw err;
+    let company=emptyCompany(),companyWarning=null;
+    try{company=(await getKnowledgeCompany()).profile;}catch{companyWarning='회사 자료 저장소 설정 확인 필요';}
     return NextResponse.json({
-      bids: latestOnly(bids.data),
+      bids: latestOnly(bids.data).map(bid=>({...bid,companyFit:companyFit(bid,company)})),
+      companyWarning,
       lastRun: runs.data[0] || null,
       topic: settings.topic,
       costModel: cm?.data?.value ? JSON.parse(cm.data.value) : {},
