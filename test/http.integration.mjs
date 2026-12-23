@@ -30,6 +30,7 @@ try{
   const multipart=new FormData();multipart.set('input',JSON.stringify({key:'',title:'업로드 시험'}));multipart.set('source',new Blob(['영상 제작 80점\n가격 20점']),'sample.txt');
   const uploaded=await fetch(fixture.url+'/api/proposal',{method:'POST',headers:{Cookie:cookie,Origin:fixture.url},body:multipart});
   eq((await uploaded.json()).total,100,'첨부 원문 직접 분석');
+  eq((await get('/api/bids')).status,200,'업무실 공고 연결');
   const bridge=await get('/bidpick');
   eq(bridge.status,200,'입찰픽 서비스 화면');
   const ws=(value)=>fetch(fixture.url+'/api/workspace',{method:'PUT',headers:{Cookie:cookie,Origin:fixture.url,'Content-Type':'application/json'},body:JSON.stringify(value)});

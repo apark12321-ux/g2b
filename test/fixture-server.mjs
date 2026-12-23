@@ -32,7 +32,10 @@ export async function startFixture({configured=true,seed=false}={}){
       }
       return send(req.method==='GET'?(profile?[profile]:[]):profile);
     }
+    if(url.pathname.endsWith('/runs'))return send([]);
+    if(url.pathname.endsWith('/rules'))return send([{id:1,name:'키워드 알림',topic:'test-only-fixture',include:['영상'],exclude:[],tags:['servc'],active:true}]);
     if(url.pathname.endsWith('/app_settings')){
+      if(url.searchParams.get('key')==='eq.cost_model')return send([]);
       if(req.method==='POST'){workspace.set(body.key,body.value);return send(null)}
       return send([...workspace].map(([key,value])=>({key,value})));
     }
