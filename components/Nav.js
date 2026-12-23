@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InternalLinks from './InternalLinks';
 
 // 나라장터 화면 구성(상단 이용 줄 + 로고 줄 + 파란 메뉴 줄)을 따른 머리 영역 — 공식 로고·정부 상징은 쓰지 않음
 const G2B = "https://www.g2b.go.kr";
@@ -28,6 +29,7 @@ export default function Nav() {
             </span>
           </Link>
           <div className="nav-pills">
+            <InternalLinks/>
             <a className="pill line" href={`${G2B}`} target="_blank" rel="noreferrer">입찰공고 원문</a>
           </div>
         </div>

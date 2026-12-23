@@ -10,6 +10,7 @@ import { estimateCost, COST, LABOR, UNIT, costModel } from "@/lib/cost";
 import { kindBuckets, kindBucketOf } from "@/lib/work-type";
 import FindPanel from "@/components/FindPanel";
 import BidPrice from "@/components/BidPrice";
+import CompanyFit from '@/components/CompanyFit';
 
 const TABS = [
   ["all", "전체"],
@@ -972,6 +973,7 @@ function ReportCard({ bid: b, onUpdate, an, focused, section, say, model, onMode
 
       {(!r || an.working) ? (
         <div className="rp-body">
+          <CompanyFit fit={b.companyFit}/>
           {an.error ? (
             <div className="an-wait an-err">분석 실패: {an.error} <button className="mini" onClick={() => an.retry(true)}>다시 시도</button></div>
           ) : (
@@ -1563,6 +1565,7 @@ function BidRow({ bid: b, onUpdate, an, focused, detail, say, section }) {
           <span>게시 {at(b.posted_at)}</span>
         </div>
         <div className="chips">
+          {b.companyFit&&<span className="chip by-rule">{b.companyFit.budget.label} · {b.companyFit.decision}</span>}
           {b.keywords.map((k) => <span key={k} className="chip by-rule">{k}</span>)}
         </div>
 

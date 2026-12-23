@@ -4,6 +4,7 @@ export async function api(url, options = {}) {
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
+  if(res.status===401&&typeof window!=='undefined'){window.location.assign('/login');throw new Error('로그인이 필요합니다.');}
   if (!res.ok) throw new Error(data.error || `요청 실패 (${res.status})`);
   return data;
 }

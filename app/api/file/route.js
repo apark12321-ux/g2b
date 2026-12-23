@@ -9,11 +9,12 @@ export async function GET(req) {
   const q = req.nextUrl.searchParams;
   const raw = q.get("u") || "";
   const name = (q.get("n") || "첨부파일").replace(/[\\/:*?"<>|]/g, "_");
-  const detail = q.get("d") || "https://www.g2b.go.kr";
+  let detail='https://www.g2b.go.kr';
+  try{const proposed=new URL(q.get('d'));if(['https:','http:'].includes(proposed.protocol)&&allowedHost(proposed.hostname))detail=proposed.href;}catch{}
 
   let host = "";
-  try { host = new URL(raw.replace(/\s+/g, "")).hostname; } catch { return NextResponse.redirect(detail); }
-  if (!allowedHost(host)) return NextResponse.redirect(raw);
+  try {const target=new URL(raw.replace(/\s+/g,''));if(!['http:','https:'].includes(target.protocol))throw new Error();host=target.hostname;} catch { return NextResponse.json({error:'첨부파일 주소를 확인해 주세요.'},{status:400}); }
+  if (!allowedHost(host)) return NextResponse.json({error:'허용되지 않은 첨부파일 주소입니다.'},{status:400});
 
   const res = await fetchFile(raw);
   if (!res) return NextResponse.redirect(detail);

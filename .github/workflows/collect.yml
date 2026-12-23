@@ -1,5 +1,5 @@
 # 나라장터 공고 자동 수집 — cron-job.org가 멈췄을 때를 대비한 두 번째 경로
-# 사이트의 '수동 수집' 버튼과 같은 창구(POST)를 두드리므로 따로 설정할 비밀값이 없다.
+# 서버와 같은 CRON_SECRET을 GitHub Actions secret으로 등록.
 name: collect
 
 on:
@@ -16,12 +16,20 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://g2b-sand.vercel.app' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
+      - name: 예약 수집 인증 설정
+        id: auth
+        run: test "${#CRON_SECRET}" -ge 32
       - name: 공고 수집
         run: |
           code=$(curl -sS -X POST -o /tmp/out.json -w '%{http_code}' --max-time 120 \
-            "${{ vars.SITE_URL || 'https://g2b-sand.vercel.app' }}/api/collect")
-          echo "HTTP $code"; cat /tmp/out.json; echo
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/collect")
+          echo "HTTP $code"
           test "$code" = "200"
 
       - name: 새 공고 미리 분석 (한 건씩, 최대 3건)
@@ -29,8 +37,15 @@ jobs:
         run: |
           for i in 1 2 3; do
             code=$(curl -sS -X POST -o /tmp/a.json -w '%{http_code}' --max-time 90 \
-              "${{ vars.SITE_URL || 'https://g2b-sand.vercel.app' }}/api/analyze-pending")
-            echo "[$i] HTTP $code"; cat /tmp/a.json; echo
+              -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/analyze-pending")
+            echo "[$i] HTTP $code"
             [ "$code" = "200" ] || break
             grep -q '"left":0' /tmp/a.json && { echo "남은 공고 없음"; break; }
           done
+      - name: 사전규격 증분 수집
+        if: ${{ !cancelled() && steps.auth.outcome == 'success' }}
+        run: |
+          code=$(curl -sS -X POST -o /tmp/prespec.json -w '%{http_code}' --max-time 60 \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/prespec/collect")
+          echo "HTTP $code"
+          test "$code" = "200"

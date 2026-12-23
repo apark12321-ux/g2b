@@ -226,13 +226,14 @@ export default function FindPanel({ say, onChanged, onFound }) {
             </div>
             <div className="kw-box">
               <div className="kw-head"><b>우리 회사 본사 소재지</b><small>지역 제한 공고 자동 제외 기준</small></div>
-              <select className="hq-sel" value={set.company?.region || "서울"} disabled={saving} aria-label="우리 회사 본사 소재지"
+              <select className="hq-sel" value={set.company?.region || ""} disabled={saving} aria-label="우리 회사 본사 소재지"
                 onChange={async (e) => {
                   const region = e.target.value;
                   setSet((x) => ({ ...x, company: { region } }));
                   try { await api("/api/keywords", { method: "PUT", body: JSON.stringify({ company: { region } }) }); say?.(`본사 소재지 ${HQ_NAMES[region]} 저장 · 새 공고부터 적용`); }
                   catch (er) { setErr(er.message); }
                 }}>
+                <option value="" disabled>본사 소재지 미확인</option>
                 {Object.entries(HQ_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>

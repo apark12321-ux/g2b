@@ -6,12 +6,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 // 공고 초기화 후 지정일부터 다시 수집 (알림 없이)
-//   /api/reset?key=CRON_SECRET&from=2026-10-01        → 검토·참여·불참 상태와 체크 기록은 공고번호로 되살림
-//   /api/reset?key=CRON_SECRET&from=2026-10-01&keep=0 → 상태까지 전부 지움
-export async function GET(req) {
+// 로그인한 담당자의 동일 출처 POST 요청으로만 실행. 예약 수집 비밀값으로 접근 불가.
+export async function GET(){return NextResponse.json({error:'데이터 초기화는 로그인 후 POST 요청만 허용합니다.'},{status:405,headers:{Allow:'POST'}});}
+export async function POST(req) {
   const sp = req.nextUrl.searchParams;
-  const secret = process.env.CRON_SECRET;
-  if (secret && sp.get("key") !== secret) return NextResponse.json({ error: "권한이 없습니다." }, { status: 401 });
 
   const from = new Date(`${sp.get("from") || "2026-10-01"}T00:00:00+09:00`);
   if (isNaN(from)) return NextResponse.json({ error: "from 날짜 형식은 2026-10-01 처럼" }, { status: 400 });
