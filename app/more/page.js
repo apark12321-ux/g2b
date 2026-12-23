@@ -18,7 +18,7 @@ export default function More(){
   }catch(e){M(e.message)}finally{B(false)}
  }
  return <div className="pick"><h1>더보기</h1><div className="pickgrid"><div>
- <section><h2>입찰 실무 안내</h2><a className="launch blue" href="https://bidpick.vercel.app/practice" target="_blank" rel="noreferrer">입찰 실전 연습 ↗</a>
+ <section><h2>입찰 실무 안내</h2><a className="launch blue" href="/bidpick?view=practice">입찰 실전 연습 →</a>
  <details><summary>입찰 준비 점검 · {done.length}/10</summary><small>이 브라우저에 저장</small>{checks.map((s,i)=><label key={s}><input type="checkbox" checked={done.includes(i)} onChange={()=>{const a=done.includes(i)?done.filter(j=>i!==j):done.concat(i);D(a);localStorage.setItem('prep',JSON.stringify(a));}}/> {s}</label>)}</details>
  {guide.map(([s,t])=><details key={s}><summary>{s}</summary><p>{t}</p></details>)}</section>
  <section><h2>전자입찰 바로가기</h2><div className="quick">{portals.map(([n,url])=><a key={n} href={'https://'+url} target="_blank" rel="noreferrer">{n}</a>)}</div></section></div>
@@ -29,5 +29,5 @@ export default function More(){
  <h3>조회 기록 {scores.length}건 · 1순위 {scores.filter(x=>Number(x.rank)===1).length}건</h3>{scores.map(x=><p key={x.key}>{bids.find(b=>b.key===x.key)?.title||x.key} · {x.rank}순위 · {x.amount||'금액 미확인'}</p>)}</section>
  <section><h2>업무 설정</h2><div className="quick"><InternalLinks/><a href="/?section=find">키워드 · 알림</a><a href="/?section=join">참여 공고</a></div>
  <button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin);M('주소 복사 완료')}catch{M(location.origin)}}}>내부 주소 복사</button>
- <h3>입찰픽 상용 서비스</h3><p>계정·요금제·팀·이용권은 별도 서비스에서 관리합니다. 내부 로그인 정보는 전달하지 않습니다.</p><a href="https://bidpick.vercel.app/app" target="_blank" rel="noreferrer">입찰픽 서비스 열기 ↗</a></section></div></div></div>
+ <h3>입찰픽 상용 서비스</h3><p>계정·요금제·팀·이용권은 별도 서비스에서 관리합니다. 내부 로그인 정보는 전달하지 않습니다.</p><a className="launch" href="/bidpick">입찰픽 서비스 열기 →</a></section></div></div></div>
 }

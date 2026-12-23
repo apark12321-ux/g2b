@@ -42,4 +42,5 @@ body{font-size:16px;background:var(--paper);color:var(--ink);padding-bottom:84px
 .pick .quick a{padding:12px;background:var(--paper);border-radius:14px;text-align:center;font-weight:650}
 @media(max-width:740px){.pickgrid{display:block}.pickhead aside .pill:not([href="/proposal"]){display:none}.pick section{padding:17px}.pick .quick{grid-template-columns:1fr 1fr}.sections button{font-size:15px;flex:auto;white-space:nowrap;padding:0 9px}.pickhead>div{gap:6px}.pickhead span{font-size:13px}.wrap{padding-inline:12px}.pickhead>div{padding-inline:14px}}
 }
+.bpservice .actions a{white-space:nowrap}.bpservice{max-width:700px}.bpservice .actions button{width:auto;flex:1}
 @media print{.pickhead,.pickbar{display:none}}

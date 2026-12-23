@@ -31,8 +31,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 export const metadata = {
   title: "입찰픽 · 후미디어 입찰관리",
   description: "키워드에 맞는 나라장터 용역 공고를 모아 보고 담당자에게 알립니다.",
-  applicationName: "입찰 알림",
-  appleWebApp: { capable: true, title: "입찰 알림", statusBarStyle: "default" },
+  applicationName: "입찰픽",
+  appleWebApp: { capable: true, title: "입찰픽", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
@@ -53,7 +53,7 @@ export default function RootLayout({ children }) {
       <body>
         {/* 첫 화면: 파란 화면이 아주 잠시 보인 뒤 사라짐 (CSS만으로 동작 — 스크립트 로딩 전에도 보임) */}
         <div className="splash" aria-hidden="true">
-          <div className="splash-title"><span>입찰</span><span>알림</span></div>
+          <div className="splash-title"><span>입찰</span><span>픽</span></div>
           <div className="splash-foot"><PyjLogo tone="white" size={44} /></div>
         </div>
         <RegisterSW />
@@ -65,7 +65,7 @@ export default function RootLayout({ children }) {
           <div className="corp-in">
             <div>
               <nav className="corp-links" aria-label="관련 사이트">
-                <a href="/">입찰알림</a>
+                <a href="/">입찰픽</a>
                 <a href="https://www.g2b.go.kr" target="_blank" rel="noreferrer">나라장터</a>
                 <a href="https://www.data.go.kr" target="_blank" rel="noreferrer">공공데이터포털</a>
               </nav>
