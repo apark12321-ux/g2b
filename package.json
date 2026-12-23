@@ -11,9 +11,11 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "cfb": "^1.2.2",
+    "docx": "^9.19.0",
     "fflate": "^0.8.3",
     "jose": "^6.3.1",
     "next": "^15.5.7",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.1.2",
     "react-dom": "^19.1.2",
     "unpdf": "^1.8.1",

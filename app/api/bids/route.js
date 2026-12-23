@@ -39,7 +39,7 @@ export async function GET() {
     let company=emptyCompany(),companyWarning=null;
     try{company=(await getKnowledgeCompany()).profile;}catch{companyWarning='회사 자료 저장소 설정 확인 필요';}
     return NextResponse.json({
-      bids: latestOnly(bids.data).map(bid=>({...bid,companyFit:companyFit(bid,company)})),
+      bids: latestOnly(bids.data).map(bid=>{const {rubric,...summary}=bid.analysis||{};return {...bid,analysis:bid.analysis?summary:null,companyFit:companyFit(bid,company)};}),
       companyWarning,
       lastRun: runs.data[0] || null,
       topic: settings.topic,

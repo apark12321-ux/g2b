@@ -31,6 +31,7 @@ export async function startFixture({configured=true,seed=false}={}){
       }
       return send(req.method==='GET'?(profile?[profile]:[]):profile);
     }
+    if(url.pathname.endsWith('/bids'))return send([{key:'TEST-01',title:'교육 영상 제작',files:[],status:'review'}]);
     if(url.pathname.endsWith('/prespecs'))return send([{key:'servc:TEST-SPEC-1',spec_no:'TEST-SPEC-1',kind:'servc',title:'점검용 K-MOOC 온라인 강의 제작',org:'점검대학교',demand_org:'점검대학교',price:1e8,posted_at:'2026-12-23T00:00:00Z',changed_at:null,opinion_close_at:'2026-12-28T09:00:00Z',files:[],linked_bid_numbers:''}]);
     return send({message:'Fixture route not implemented'},404);
   });
