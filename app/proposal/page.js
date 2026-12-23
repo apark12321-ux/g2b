@@ -31,7 +31,7 @@ export default function Proposal(){
    <label>추가 원문 · PDF, HWP, HWPX, DOCX, TXT, XLSX<input name="source" type="file" multiple accept=".pdf,.hwp,.hwpx,.docx,.txt,.xlsx"/></label>
    <textarea name="text" rows="6" aria-label="원문 보완" placeholder="공고문, 배점표, 제출 서식 등 원문 보완"/>
    {key&&<label><input type="checkbox" name="refresh"/> 저장된 첨부파일 다시 읽기</label>}
-   <label><input type="checkbox" name="ai" defaultChecked={!!key}/> AI 과업별 문안 작성</label><small>공고명 및 과업·배점 발췌문을 Gemini 또는 Claude에 전송합니다. 민감 자료는 해제 후 사용하세요.</small>
+   <label><input type="checkbox" name="ai" key={key} defaultChecked={!!key}/> AI 과업별 문안 작성</label><small>공고명 및 과업·배점 발췌문을 Gemini 또는 Claude에 전송합니다. 민감 자료는 해제 후 사용하세요.</small>
    </section><section key={key}><h2>참여 및 가격</h2>
    <label><input name="approved" type="checkbox" defaultChecked={list.find(x=>x.key===key)?.status==='join'}/> 이번 문서 참여 승인</label>
    <label>가격제안서 금액 (원)<input name="price" inputMode="numeric" pattern="[0-9,]+" placeholder="미확정"/></label>
