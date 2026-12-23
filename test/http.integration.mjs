@@ -9,7 +9,7 @@ const post=(route,body,{cookie,origin=fixture.url,bearer}={})=>fetch(fixture.url
 try{
   const redirect=await fetch(fixture.url+'/company',{redirect:'manual'});eq(new URL(redirect.headers.get('location'),fixture.url).href,fixture.url+'/login','로그인 이동 시 실제 접속 주소 보존');
   const before=fixture.requests.length;
-  for(const path of ['/api/proposal','/api/team','/api/bids','/api/company','/api/prespec','/api/reset','/api/collect?key='+TEST_CRON_SECRET])eq((await fetch(fixture.url+path)).status,401,'익명 접근 차단 '+path.split('?')[0]);
+  for(const path of ['/api/workspace','/api/results','/api/proposal','/api/team','/api/bids','/api/company','/api/prespec','/api/reset','/api/collect?key='+TEST_CRON_SECRET])eq((await fetch(fixture.url+path)).status,401,'익명 접근 차단 '+path.split('?')[0]);
   eq((await fetch(fixture.url+'/api/company',{headers:{'x-middleware-subrequest':'middleware:middleware:middleware:middleware:middleware'}})).status,401,'미들웨어 우회 헤더 접근 차단');
   eq(fixture.requests.length,before,'인증 전 회사 저장소 호출 없음');
   eq((await post('/api/auth/login',{password:TEST_PASSWORD},{origin:'https://outside.example'})).status,403,'로그인 외부 출처 차단');
@@ -32,6 +32,12 @@ try{
   eq((await uploaded.json()).total,100,'첨부 원문 직접 분석');
   const bridge=await get('/bidpick');
   eq(bridge.status,200,'입찰픽 서비스 화면');
+  const ws=(value)=>fetch(fixture.url+'/api/workspace',{method:'PUT',headers:{Cookie:cookie,Origin:fixture.url,'Content-Type':'application/json'},body:JSON.stringify(value)});
+  const card={type:'card',id:'TEST-01',value:{stage:'검토',owner:'테스트',due:'',memo:'공유',tasks:[],done:[]}};
+  eq((await ws(card)).status,200,'업무 카드 저장');
+  eq((await(await get('/api/workspace')).json())['card:TEST-01'].owner,'테스트','업무 담당자 재조회');
+  eq((await ws({...card,id:'../bad'})).status,400,'잘못된 카드 차단');
+  eq((await post('/api/results',{no:'bad'},{cookie})).status,400,'개찰 요청 형식 검사');
   const initial=await(await get('/api/company')).json();eq(initial.profile.employeeCount,null,'회사 자료 미확인 기본값');
   const put=(data,origin=fixture.url)=>fetch(fixture.url+'/api/company',{method:'PUT',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
   const company=emptyCompany();company.legalName='점검 법인';

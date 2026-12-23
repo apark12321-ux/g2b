@@ -42,5 +42,6 @@ body{font-size:16px;background:var(--paper);color:var(--ink);padding-bottom:84px
 .pick .quick a{padding:12px;background:var(--paper);border-radius:14px;text-align:center;font-weight:650}
 @media(max-width:740px){.pickgrid{display:block}.pickhead aside .pill:not([href="/proposal"]){display:none}.pick section{padding:17px}.pick .quick{grid-template-columns:1fr 1fr}.sections button{font-size:15px;flex:auto;white-space:nowrap;padding:0 9px}.pickhead>div{gap:6px}.pickhead span{font-size:13px}.wrap{padding-inline:12px}.pickhead>div{padding-inline:14px}}
 }
+.picktabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.picktabs button{flex:1;min-width:108px;margin:0;font-size:16px;white-space:nowrap}.picklist{max-height:62vh;overflow:auto}.picklist button{text-align:left;background:var(--paper);color:var(--ink);line-height:1.5}.picklist button.chosen{background:#eef4ff;border-color:var(--indigo)}.picklist small{font-weight:500}.pick progress{accent-color:var(--indigo)}.pick .actions>*{min-width:0}.pick .actions button{flex:1}.pick .actions input{flex:2}@media(max-width:740px){.picklist{max-height:36vh}.picktabs button{font-size:15px;min-width:30%;padding:10px 3px}}
 .bpservice .actions a{white-space:nowrap}.bpservice{max-width:700px}.bpservice .actions button{width:auto;flex:1}
 @media print{.pickhead,.pickbar{display:none}}
