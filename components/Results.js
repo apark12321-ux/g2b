@@ -2,8 +2,10 @@
 import {useState} from 'react';
 const won=x=>x==null?'미공개':x.toLocaleString('ko-KR')+'원';
 export default function Results({bid}){
+ const [back,history]=useState([]);
  const [term,T]=useState(bid?.key||''),[kind,K]=useState(bid?.matched_rules?.find(k=>k.startsWith('kind:'))?.slice(5)||'servc'),[days,D]=useState(1),[result,R]=useState(),[busy,B]=useState(false),[msg,M]=useState(''),[winner,W]=useState('');
- async function lookup(s=term,page=1){
+ async function lookup(s=term,page=1,trail=[]){
+  history(trail);
   B(true);M('');R(null);T(s);W('');
   const m=s.trim().toUpperCase().match(/^([A-Z0-9]{8,20})-(\d{3})$/);
   const query=m?{no:m[1],ord:m[2]}:{term:s.trim(),days};
@@ -21,7 +23,7 @@ export default function Results({bid}){
  <small>번호 예시 R26BK01785001-000 · 빈 검색어는 최근 낙찰 목록입니다.</small>
  <p role="status">{busy?'조달청 조회 중…':msg}</p>
  {result&&<>
- {result.limited&&<p>검색 서비스 응답 지연 · 최근 낙찰 목록의 현재 페이지 내 일치 결과입니다.</p>}
+ {result.limited&&<p>현재 조회한 페이지 안에서 검색한 결과입니다.</p>}
  {result.no&&<><h3>{result.no}-{result.ord}</h3>{result.warnings.map(s=><p key={s}>{s}</p>)}
  {result.openings.map((x,i)=><p key={i}>{x.title} · {x.status||'상태 미공개'} · {x.count??'미확인'}개사</p>)}
  {result.reasons.map((x,i)=><p key={i}>{x}</p>)}
@@ -33,7 +35,9 @@ export default function Results({bid}){
  <h3>낙찰 내역 {winner}</h3>
  {result.awards.length===0&&<p>조회된 낙찰 내역 없음</p>}
  {result.awards.filter(x=>!winner||winner===x.winner).map((x,i)=><div key={i}><b>{x.title}</b><p>{x.org} · {x.date}<br/>{x.winner||'미공개'} · {won(x.amount)} · {x.rate??'–'}%</p>{!result.no&&<button onClick={()=>lookup(x.key)}>{x.key} 개찰 상세</button>}</div>)}
- <div className="actions">{result.page>1&&<button onClick={()=>lookup(term,result.page-1)}>이전</button>}{result.page*100<result.total&&result.page<100&&<button onClick={()=>lookup(term,result.page+1)}>다음</button>}</div>
+ {result.window&&<p>최근 {result.window.days}일 중 {result.window.day}번째 24시간 · {result.window.part}페이지 · 해당 구간 전체 {result.total}건</p>}
+ <div className="actions">{back.length>0&&<button onClick={()=>lookup(term,back.at(-1),back.slice(0,-1))}>이전</button>}{(result.window?result.window.next:result.page*100<result.total&&result.page<100)?<button onClick={()=>lookup(term,result.window?.next||result.page+1,[...back,result.page])}>다음</button>:null}
+ {result.window&&result.window.day<result.window.days&&<button onClick={()=>lookup(term,result.window.day*100+1,[...back,result.page])}>이전 날짜</button>}</div>
  </>}
  </section>
 }

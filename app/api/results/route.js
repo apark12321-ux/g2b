@@ -2,16 +2,16 @@ import {getKnowledgeCompany} from '@/lib/company-store';
 import {kindMap,readResult,shapeRank,shapeAward,market} from '@/lib/results.mjs';
 import {z} from 'zod';
 export const maxDuration=60;
-const schema=z.object({no:z.string().regex(/^[A-Z0-9]{8,20}$/i).optional(),ord:z.string().regex(/^\d{3}$/).default('000'),kind:z.enum(['servc','thng','cnstwk','frgcpt']).default('servc'),term:z.string().trim().max(55).default(''),days:z.number().int().min(1).max(30).default(7),page:z.number().int().min(1).max(100).default(1)});
+const schema=z.object({no:z.string().regex(/^[A-Z0-9]{8,20}$/i).optional(),ord:z.string().regex(/^\d{3}$/).default('000'),kind:z.enum(['servc','thng','cnstwk','frgcpt']).default('servc'),term:z.string().trim().max(55).default(''),days:z.number().int().min(1).max(30).default(7),page:z.number().int().min(1).max(3000).default(1)});
 const stamp=n=>new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,16).replace(/\D/g,'');
 async function request(op,params,page=1){
- const keys=[...new Set([process.env.SCSBID_API_KEY,process.env.G2B_API_KEY].filter(Boolean))];
+ const keys=[process.env.SCSBID_API_KEY||process.env.G2B_API_KEY].filter(Boolean);
  let status='인증 설정 확인';
  for(const key of keys){
   try{
    const serviceKey=key.includes('%')?decodeURIComponent(key.trim()):key.trim();
    const query=new URLSearchParams({serviceKey,pageNo:String(page),numOfRows:'100',type:'json',...params});
-   const response=await fetch('https://apis.data.go.kr/1230000/as/ScsbidInfoService/'+op+'?'+query,{signal:AbortSignal.timeout(18000),cache:'no-store'});
+   const response=await fetch('https://apis.data.go.kr/1230000/as/ScsbidInfoService/'+op+'?'+query,{signal:AbortSignal.timeout(10500),cache:'no-store'});
    if(!response.ok){if(status==='인증 설정 확인')status='조달청 HTTP '+response.status;continue;}
    return readResult(await response.json());
   }catch{status='조달청 응답 형식 또는 시간 초과';}
@@ -25,6 +25,19 @@ export async function POST(req){
  const suffix=kindMap[kind];
  const op='getOpengResultListInfo',win='getScsbidListSttus'+suffix;
  if(!no){
+  if(days>1){
+   // Keep each upstream query within a day. Cursor pages cover every 100-row block of that day.
+   const day=Math.floor((page-1)/100),part=(page-1)%100+1;
+   if(day>=days)return Response.json({error:'기간 초과'},{status:400});
+   const start=stamp(day+1),end=stamp(day);
+   try{
+    const list=await request(win,{inqryDiv:'3',inqryBgnDt:start,inqryEndDt:end},part);
+    const normalized=term.replaceAll('-','');
+    const awards=list.rows.filter(x=>!term||(/^\d{10}$/.test(normalized)?String(x.bidwinnrBizno||'').replace(/\D/g,'')===normalized:[x.bidNtceNm,x.bidwinnrNm].some(v=>String(v||'').includes(term)))).map(shapeAward);
+    const next=part*100<list.total&&part<100?page+1:day+1<days?(day+1)*100+1:null;
+    return Response.json({awards,market:market(awards),total:list.total,page,window:{start,end,day:day+1,days,part,next},limited:!!term});
+   }catch(e){return Response.json({error:e.message},{status:502});}
+  }
   const params={inqryDiv:'3',inqryBgnDt:stamp(days),inqryEndDt:stamp(0)};
   if(term)params[/^\d{10}$/.test(term.replaceAll('-',''))?'bizno':'bidNtceNm']=term.match(/^\d{3}-?\d{2}-?\d{5}$/)?term.replaceAll('-',''):term;
   try{

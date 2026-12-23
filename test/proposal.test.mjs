@@ -39,3 +39,9 @@ test('기관 서식 치환, 미확인 유지, XML 이스케이프',()=>{
  const filled=fillForm(file,{'회사명':'A&B'});assert.ok(filled.unfilled);
  assert.equal(strFromU8(unzipSync(filled.bytes)[name]),'<p>A&amp;B {{제안금액}}</p>');
 });
+
+test('원문 수량과 성과지표 대응 문안 포함',()=>{
+ const rubric=extractRubric([{name:'요청서',text:'연간 250건 내외 숏폼 제작\n제작 성과지표(KPI) 및 보고서'}]);
+ const draft=plan(bid,company,rubric,{},now).qualitative.flat().join(' ');
+ assert.match(draft,/250건/);assert.match(draft,/목표 대비 실적/);assert.match(draft,/게시 실적/);
+});
