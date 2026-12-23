@@ -98,6 +98,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
+    if (["find","bids","review","join","schedule"].includes(sp.get("section"))) setSection(sp.get("section"));
     if (sp.get("bid")) setFocus(sp.get("bid"));
     if (sp.get("report")) setFocus(sp.get("report")); // 예전 '리포트 크게 보기' 주소도 목록 화면에서 열기
   }, []);
@@ -259,6 +260,7 @@ export default function Home() {
 
   analyze.done = (key) => say("분석 완료", false, null, { label: "리포트 보기", fn: () => openReport(key) });
 
+  const [category,setCategory]=useState(""),[tier,setTier]=useState("");
   const base = useMemo(() => {
     if (!data) return [];
     // 띄어쓰기 무시, 여러 단어는 모두 포함된 공고만
@@ -268,11 +270,13 @@ export default function Home() {
     const list = data.bids.filter(
       (b) =>
         (!rule || b.matched_rules.includes(rule)) &&
+        (!category || ((b.matched_rules||[]).find(x=>x.startsWith("kind:"))||"kind:servc")==="kind:"+category) &&
+        (!tier || b.companyFit?.budget?.id===tier) &&
         (b.status === "join" || !b.close_at || new Date(b.close_at).getTime() > now) && // 마감 지난 공고는 표시 안 함 (참여 제외)
         (!words.length || words.every((w) => nz(`${b.title}${b.org || ""}${b.demand_org || ""}`).includes(w)))
     );
     return list;
-  }, [data, rule, q, focus]);
+  }, [data, rule, q, focus,category,tier]);
 
   // 검토로 넘긴 공고는 '입찰 공고' 쪽(전체·신규 등)에서 빼고 '검토·분석'에서만 보임
   const bidsOnly = useMemo(
@@ -341,7 +345,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="top" ref={topRef}>
+      <div className="top" ref={topRef} data-view={section}>
         <div className="gnb">
           <div className="sections" role="tablist">
             <button role="tab" aria-selected={section === "find"} className={section === "find" ? "on" : ""} onClick={() => { setSection("find"); toTop(); }}>
@@ -392,6 +396,10 @@ export default function Home() {
 
       {isList && <div id="filters-mark" aria-hidden="true" />}
       {isList && <StickyFilters>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <select className="field" aria-label="공고 분류" value={category} onChange={e=>setCategory(e.target.value)}><option value="">전체 분류</option><option value="servc">용역</option><option value="thng">물품</option><option value="cnstwk">공사</option><option value="frgcpt">외자</option></select>
+        <select className="field" aria-label="예산 구간" value={tier} onChange={e=>setTier(e.target.value)}><option value="">전체 예산</option><option value="small">3천만 미만</option><option value="main">3천만~3억</option><option value="challenge">3억 초과~10억 미만</option><option value="consortium">10억 이상</option><option value="unknown">미확인</option></select>
+        </div>
         <input className="field search" type="search" placeholder="수집된 공고에서 찾기 (공고명·기관)" value={q} onChange={(e) => setQ(e.target.value)} />
         {buckets.length > 0 && (
           <div className="type-tabs" role="tablist" aria-label="공고 성격별">
@@ -955,6 +963,7 @@ function ReportCard({ bid: b, onUpdate, an, focused, section, say, model, onMode
 
       </header>
 
+      <div style={{padding:"12px 20px"}}><a className="btn primary" href={"/proposal?key="+encodeURIComponent(b.key)}>배점 분석 · 제안서 작성</a></div>
       {r && !an.working && (
         <p className="rp-meta">
           <span><b>{clientOf(b)}</b>{/조달청/.test(b.org || "") && b.demand_org ? " (조달청 대행)" : ""}</span>

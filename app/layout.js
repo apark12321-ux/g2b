@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./pick.css";
 import Nav from "@/components/Nav";
 import RegisterSW from "@/components/RegisterSW";
 import PyjLogo from "@/components/PyjLogo";
@@ -28,7 +29,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }catch(e){}})();`;
 
 export const metadata = {
-  title: "나라장터 입찰알림",
+  title: "입찰픽 · 후미디어 입찰관리",
   description: "키워드에 맞는 나라장터 용역 공고를 모아 보고 담당자에게 알립니다.",
   applicationName: "입찰 알림",
   appleWebApp: { capable: true, title: "입찰 알림", statusBarStyle: "default" },

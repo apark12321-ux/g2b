@@ -1,39 +1,9 @@
-import Link from "next/link";
+'use client';
+import {usePathname} from 'next/navigation';
 import InternalLinks from './InternalLinks';
-
-// 나라장터 화면 구성(상단 이용 줄 + 로고 줄 + 파란 메뉴 줄)을 따른 머리 영역 — 공식 로고·정부 상징은 쓰지 않음
-const G2B = "https://www.g2b.go.kr";
-
-export default function Nav() {
-  return (
-    <header className="nav">
-      <div className="nav-util">
-        <div className="nav-in">
-          <nav className="util-tabs" aria-label="바로가기">
-            <Link href="/" className="on">입찰알림</Link>
-            <a href={G2B} target="_blank" rel="noreferrer">나라장터</a>
-            <a href="https://www.data.go.kr" target="_blank" rel="noreferrer">공공데이터포털</a>
-          </nav>
-          <div className="util-pills">
-            <a className="pill solid" href={G2B} target="_blank" rel="noreferrer">나라장터 바로가기</a>
-          </div>
-        </div>
-      </div>
-      <div className="nav-main">
-        <div className="nav-in">
-          <Link href="/" className="brand">
-            <span className="brand-seal" aria-hidden>입</span>
-            <span className="brand-txt">
-              <span className="brand-name">입찰알림</span>
-              <span className="brand-sub">나라장터 용역 공고 실시간 알림 · 검토</span>
-            </span>
-          </Link>
-          <div className="nav-pills">
-            <InternalLinks/>
-            <a className="pill line" href={`${G2B}`} target="_blank" rel="noreferrer">입찰공고 원문</a>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
+const items=[['/','홈','M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],['/?section=find','검색','M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0'],['/proposal','리포트','M5 2h10l4 4v16H5ZM9 10h6m-6 4h6m-6 4h4'],['/?section=review','관심','M5 3h14v18l-7-5-7 5Z'],['/more','더보기','M3 6h18M3 12h18M3 18h18']];
+export default function Nav(){
+ const path=usePathname();
+ return <><header className="pickhead"><div><a href="/"><b>픽</b> 입찰픽</a><span>후미디어</span><aside><InternalLinks/></aside><button aria-label="새로고침" onClick={()=>location.reload()}>↻</button></div></header>
+ {path!=='/login'&&<nav className="pickbar" aria-label="메뉴">{items.map(([url,name,d])=><a key={name} href={url} aria-current={path===url?'page':undefined}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d={d}/></svg>{name}</a>)}</nav>}</>;
 }
