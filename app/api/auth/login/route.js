@@ -1,11 +1,16 @@
 import {NextResponse} from 'next/server';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {db} from '@/lib/supabase';
-import {SESSION_COOKIE,SESSION_SECONDS,authConfigured,issueSession,sameOrigin} from '@/lib/internal-auth.mjs';
+import {SESSION_COOKIE,SESSION_SECONDS,authConfigured,authConfigurationStatus,issueSession,sameOrigin} from '@/lib/internal-auth.mjs';
+
+let reportedInvalidConfig=false;
 
 export async function POST(request){
   if(!sameOrigin(request))return NextResponse.json({error:'허용되지 않은 요청입니다.'},{status:403});
-  if(!authConfigured())return NextResponse.json({error:'내부 접근 설정이 필요합니다.'},{status:503});
+  if(!authConfigured()){
+    if(!reportedInvalidConfig){console.error('Internal authentication configuration invalid',authConfigurationStatus());reportedInvalidConfig=true;}
+    return NextResponse.json({error:'내부 접근 설정이 필요합니다.'},{status:503});
+  }
   if(Number(request.headers.get('content-length')||0)>4096)return NextResponse.json({error:'입력 크기가 너무 큽니다.'},{status:413});
   let password;try{password=(await request.json()).password;}catch{}
   if(typeof password!=='string'||password.length>512)return NextResponse.json({error:'비밀번호를 확인해 주세요.'},{status:400});

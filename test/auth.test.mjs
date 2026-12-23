@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SignJWT} from 'jose';
-import {authConfigured,issueSession,validSession,validCron,sameOrigin} from '../lib/internal-auth.mjs';
+import {authConfigured,authConfigurationStatus,issueSession,validSession,validCron,sameOrigin} from '../lib/internal-auth.mjs';
 const env={INTERNAL_LOGIN_PASSWORD:'TEST_ONLY_PASSWORD_123456789',INTERNAL_SESSION_SECRET:'TEST_ONLY_SESSION_SECRET_123456789012345',CRON_SECRET:'TEST_ONLY_CRON_SECRET_12345678901234567'};
+
+test('authentication configuration diagnostics contain status only',()=>{
+  assert.deepEqual(authConfigurationStatus(env),{password:'ready',session:'ready'});
+  assert.deepEqual(authConfigurationStatus({INTERNAL_LOGIN_PASSWORD:'short'}),{password:'too_short',session:'missing'});
+  assert.deepEqual(authConfigurationStatus({INTERNAL_LOGIN_PASSWORD:'',INTERNAL_SESSION_SECRET:4}),{password:'missing',session:'missing'});
+});
 test('접근 설정 미완료 시 세션 발급 및 인증 차단',async()=>{assert.equal(authConfigured({}),false);await assert.rejects(()=>issueSession({}));assert.equal(await validSession('anything',{}),false);});
 test('서명·발급자·만료·용도가 유효한 내부 세션만 허용',async()=>{
   const token=await issueSession(env);assert.equal(await validSession(token,env),true);assert.equal(await validSession(token+'broken',env),false);
