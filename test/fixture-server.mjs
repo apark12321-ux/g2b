@@ -10,6 +10,7 @@ export const TEST_SESSION_SECRET='TEST_ONLY_SESSION_SECRET_123456789012345';
 export const TEST_CRON_SECRET='TEST_ONLY_CRON_SECRET_123456789012345678';
 export async function startFixture({configured=true,seed=false}={}){
   let profile=seed?{id:'whomedia',profile:emptyCompany(),revision:1,updated_at:new Date().toISOString()}:null;
+  const workspace=new Map();
   const attempts=new Map();let limitDenied=false,storageFailed=false;const requests=[];
   const backend=http.createServer(async(req,res)=>{
     let text='';for await(const chunk of req)text+=chunk;const body=text?JSON.parse(text):{};
@@ -30,6 +31,10 @@ export async function startFixture({configured=true,seed=false}={}){
         if(!profile||profile.revision!==revision)return send(null);profile={...profile,...body};
       }
       return send(req.method==='GET'?(profile?[profile]:[]):profile);
+    }
+    if(url.pathname.endsWith('/app_settings')){
+      if(req.method==='POST'){workspace.set(body.key,body.value);return send(null)}
+      return send([...workspace].map(([key,value])=>({key,value})));
     }
     if(url.pathname.endsWith('/bids'))return send([{key:'TEST-01',title:'교육 영상 제작',files:[],status:'review'}]);
     if(url.pathname.endsWith('/prespecs'))return send([{key:'servc:TEST-SPEC-1',spec_no:'TEST-SPEC-1',kind:'servc',title:'점검용 K-MOOC 온라인 강의 제작',org:'점검대학교',demand_org:'점검대학교',price:1e8,posted_at:'2026-12-23T00:00:00Z',changed_at:null,opinion_close_at:'2026-12-28T09:00:00Z',files:[],linked_bid_numbers:''}]);

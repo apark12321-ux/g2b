@@ -23,6 +23,18 @@ export async function POST(req){
    }
    return Response.json(result);
   }
+  const cardId='pick:card:'+key;
+  const existing=await db().from('app_settings').select('value').eq('key',cardId).maybeSingle();
+  if(existing.error)throw existing.error;
+  if(existing.data){
+   const card=JSON.parse(existing.data.value);
+   if(action==='assign'&&owner!==undefined){
+    const changed=await db().from('app_settings').update({value:JSON.stringify({...card,owner})}).eq('key',cardId).eq('value',existing.data.value).select('key').maybeSingle();
+    if(!changed.data)return Response.json({error:'다른 사용자의 변경 사항을 새로고침하세요.'},{status:409});
+    return Response.json({owner});
+   }
+   return Response.json({owner:card.owner});
+  }
   if(action==='assign'&&owner!==undefined){
    const {error}=await db().from('app_settings').upsert({key:id,value:owner});
    if(error)throw error;

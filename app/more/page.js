@@ -1,5 +1,6 @@
 'use client';
 import {useState,useEffect} from 'react';
+import Guide from '@/components/Guide';
 import InternalLinks from '@/components/InternalLinks';
 const portals=[['나라장터','www.g2b.go.kr'],['국방전자조달','www.d2b.go.kr'],['학교장터','www.s2b.kr'],['한국전력','srm.kepco.net'],['한국도로공사','ebid.ex.co.kr'],['수자원공사','ebid.kwater.or.kr'],['인천공항공사','ebid.airport.kr'],['한국철도공사','ebid.korail.com'],['국가철도공단','ebid.kr.or.kr'],['한국마사회','ebid.kra.co.kr'],['공동주택','www.k-apt.go.kr']];
 const checks=['사업자등록 정보 확인','나라장터 이용자 등록','인증 수단 확인','입찰 참가 업종 등록','직접생산 증명 확인','지역 및 공동수급 조건','실적 증빙 준비','신용등급 유효기간','투입 인력 증빙','마감 일정 및 제출 권한'];
@@ -21,7 +22,7 @@ export default function More(){
  <section><h2>입찰 실무 안내</h2><a className="launch blue" href="/bidpick?view=practice">입찰 실전 연습 →</a>
  <details><summary>입찰 준비 점검 · {done.length}/10</summary><small>이 브라우저에 저장</small>{checks.map((s,i)=><label key={s}><input type="checkbox" checked={done.includes(i)} onChange={()=>{const a=done.includes(i)?done.filter(j=>i!==j):done.concat(i);D(a);localStorage.setItem('prep',JSON.stringify(a));}}/> {s}</label>)}</details>
  {guide.map(([s,t])=><details key={s}><summary>{s}</summary><p>{t}</p></details>)}</section>
- <section><h2>전자입찰 바로가기</h2><div className="quick">{portals.map(([n,url])=><a key={n} href={'https://'+url} target="_blank" rel="noreferrer">{n}</a>)}</div></section></div>
+ <Guide/><section><h2>전자입찰 바로가기</h2><div className="quick">{portals.map(([n,url])=><a key={n} href={'https://'+url} target="_blank" rel="noreferrer">{n}</a>)}</div></section></div>
  <div><section><h2>공고 담당자 · 개찰 성적표</h2>
  <select aria-label="공고 선택" value={key} disabled={busy} onChange={e=>{K(e.target.value);O('');if(e.target.value)request('view',e.target.value)}}><option value="">공고 선택</option>{bids.map(b=><option key={b.key} value={b.key}>{b.title}</option>)}</select>
  {key&&<><input aria-label="담당자" placeholder="담당자 이름" value={owner} maxLength={50} disabled={busy} onChange={e=>O(e.target.value)}/><div className="actions"><button disabled={busy} onClick={()=>request('assign')}>담당자 저장</button><button disabled={busy} onClick={()=>request('rank')}>개찰 조회</button></div><a href={'/proposal?key='+encodeURIComponent(key)}>제안서 작성 →</a></>}
@@ -29,5 +30,5 @@ export default function More(){
  <h3>조회 기록 {scores.length}건 · 1순위 {scores.filter(x=>Number(x.rank)===1).length}건</h3>{scores.map(x=><p key={x.key}>{bids.find(b=>b.key===x.key)?.title||x.key} · {x.rank}순위 · {x.amount||'금액 미확인'}</p>)}</section>
  <section><h2>업무 설정</h2><div className="quick"><InternalLinks/><a href="/?section=find">키워드 · 알림</a><a href="/?section=join">참여 공고</a></div>
  <button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin);M('주소 복사 완료')}catch{M(location.origin)}}}>내부 주소 복사</button>
- <h3>입찰픽 상용 서비스</h3><p>계정·요금제·팀·이용권은 별도 서비스에서 관리합니다. 내부 로그인 정보는 전달하지 않습니다.</p><a className="launch" href="/bidpick">입찰픽 서비스 열기 →</a></section></div></div></div>
+ <h3>입찰픽 업무실</h3><a className="launch" href="/bidpick">맞춤 공고 · 관심 보드</a><a className="launch" href="/bidpick?view=results">개찰 · 업체별 낙찰 내역</a></section></div></div></div>
 }

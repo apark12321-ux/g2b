@@ -11,8 +11,8 @@ async function request(op,params,page=1){
   try{
    const serviceKey=key.includes('%')?decodeURIComponent(key.trim()):key.trim();
    const query=new URLSearchParams({serviceKey,pageNo:String(page),numOfRows:'100',type:'json',...params});
-   const response=await fetch('https://apis.data.go.kr/1230000/as/ScsbidInfoService/'+op+'?'+query,{signal:AbortSignal.timeout(9000),cache:'no-store'});
-   if(!response.ok){status='조달청 HTTP '+response.status;continue;}
+   const response=await fetch('https://apis.data.go.kr/1230000/as/ScsbidInfoService/'+op+'?'+query,{signal:AbortSignal.timeout(18000),cache:'no-store'});
+   if(!response.ok){if(status==='인증 설정 확인')status='조달청 HTTP '+response.status;continue;}
    return readResult(await response.json());
   }catch{status='조달청 응답 형식 또는 시간 초과';}
  }
@@ -28,7 +28,14 @@ export async function POST(req){
   const params={inqryDiv:'3',inqryBgnDt:stamp(days),inqryEndDt:stamp(0)};
   if(term)params[/^\d{10}$/.test(term.replaceAll('-',''))?'bizno':'bidNtceNm']=term.match(/^\d{3}-?\d{2}-?\d{5}$/)?term.replaceAll('-',''):term;
   try{
-   const result=await request(win+(term?'PPSSrch':''),params,page);
+   let result;
+   try{result=await request(win+(term?'PPSSrch':''),params,page);}
+   catch(err){
+    if(!term)throw err;
+    const list=await request(win,{inqryDiv:'3',inqryBgnDt:stamp(days),inqryEndDt:stamp(0)},page);
+    const awards=list.rows.filter(x=>params.bizno?String(x.bidwinnrBizno||'').replace(/\D/g,'')===params.bizno:String(x.bidNtceNm||'').includes(term)).map(shapeAward);
+    return Response.json({awards,market:market(awards),total:list.total,page,limited:true});
+   }
    const awards=result.rows.map(shapeAward);
    return Response.json({awards,market:market(awards),total:result.total,page});
   }catch(e){return Response.json({error:e.message},{status:502});}
