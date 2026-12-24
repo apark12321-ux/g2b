@@ -39,3 +39,7 @@ test('AI 재검수 반려 시 미해결 유지',async()=>{
 test('부정 표현과 숫자 오인 방지',()=>{
  assert.deepEqual(lookup([{page:1,value:'안전성은 제외, 수정 12회'}],['안전성','수정2회']).missing,['안전성','수정2회']);
 });
+test('복수 근거가 모인 쪽을 우선 표시',()=>{
+ const hits=lookup([{page:5,value:'학습목표'},{page:16,value:'학습목표·교과 연계·안전성'}],['학습목표','교과 연계','안전성']);
+ assert.deepEqual(hits.matches.map(x=>x.page),[16]);
+});

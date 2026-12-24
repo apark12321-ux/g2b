@@ -20,7 +20,7 @@ export default function Proposal(){
    if(bytes>4100000)throw Error('직접 업로드 합계 4MB 초과 · 원문 텍스트를 붙여 넣어 주세요.');
    const res=await fetch('/api/proposal',{method:'POST',headers:{Accept:'application/x-proposal-stream'},body});
    if(!res.ok)throw Error((await res.json()).error);
-   const data=await readFlow(res,event=>setEvents(prev=>[...prev,event]));
+   const data=await readFlow(res,event=>setEvents(prev=>[...prev,{...event,time:new Date().toLocaleTimeString('ko-KR',{hour12:false})}]));
    if(download){
     const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=(key||'직접입력')+'_제안서_검토용.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
    }else R(data);

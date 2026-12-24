@@ -45,12 +45,21 @@ function Evidence({check}){
 export default function Flow({events,busy,error}){
  const [selected,S]=useState(''),[zoom,Z]=useState(1),[filter,F]=useState('');
  const last=events.at(-1),q=last?.quality,active=busy||error?last?.step:null;
- const status=id=>{const e=events.find(v=>v.step===id);return !e?'대기':e.skip?'생략':id===active?error?'오류':'진행 중':id==='audit'&&events.some(e=>e.ai==='미완료')?'부분 완료':'완료';};
+ const status=id=>{const e=events.find(v=>v.step===id);return !e?'대기':e.skip?'생략':id===active?error?'오류':'진행 중':id==='verify'&&q?.second.includes('미완료')?'부분 완료':id==='audit'&&events.some(e=>e.ai==='미완료')?'부분 완료':'완료';};
+ const tabList=[['과정', 'flow'],['실행 기록','history'],['검수 결과','report']];
+ const [tab,T]=useState('flow');
  const chosen=stages.find(v=>v[0]===(selected||last?.step));
  const detail=events.find(v=>v.step===chosen?.[0]);
  return <div className={styles.panel}>
   <div className={styles.head}><h2>제안서 검수 과정</h2><span role="status">{error?'작업 중단':busy?last?.message||'시작 중':q?'검수 종료':'실행 대기'}</span>
   <div className={styles.tools}><button type="button" aria-label="축소" onClick={()=>Z(Math.max(.7,zoom-.15))}>−</button><button type="button" onClick={()=>Z(1)}>{Math.round(zoom*100)}%</button><button type="button" aria-label="확대" onClick={()=>Z(Math.min(1.6,zoom+.15))}>＋</button></div></div>
+  <div className={styles.tabbar}>{tabList.map(([label,key])=><button key={key} type="button" aria-pressed={tab===key} onClick={()=>T(key)} disabled={key==='report'&&!q}>{label}{key==='report'&&q?' '+q.audit.length:''}</button>)}</div>
+  {tab==='history'&&<ol className={styles.history}>{events.map(e=><li key={e.step}><time>{e.time}</time><b>{stages.find(s=>s[0]===e.step)?.[1]}</b><span>{e.message}</span></li>)}{!events.length&&<li>아직 실행 기록이 없습니다.</li>}</ol>}
+  {tab==='flow'&&<><div className={styles.mobile}>
+   {stages.map(([id,title,,,,path])=><button type="button" key={id} aria-pressed={id===(selected||active)} data-status={status(id)} onClick={()=>S(selected===id?'':id)}>
+    <svg viewBox="0 0 24 24" width="21" height="21"><path d={path} stroke="currentColor" fill="none" strokeWidth="2" strokeLinejoin="round"/></svg>
+    <span>{title}{q&&id==='match'?' · 기반영 '+q.covered+'건':''}{q&&id==='fix'?' · '+q.fixed+'건':''}</span><strong>{status(id)}</strong>
+   </button>)}</div>
   <div className={styles.scroll}><div className={styles.canvas} style={{width:zoom*100+'%',minWidth:990*zoom}}>
    <svg viewBox="0 0 1400 310" width="100%" aria-label="원문 분석부터 결과 정리까지 검수 흐름">
     <defs><marker id="flowArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#8195ad"/></marker></defs>
@@ -69,11 +78,12 @@ export default function Flow({events,busy,error}){
     })}
    </svg></div></div>
   <div className={styles.footer}><b>{chosen?.[1]||'단계별 확인'}</b> {chosen?.[2]||'단계를 선택하면 작업 내용과 실행 상태를 볼 수 있습니다.'} {detail?.message} {error&&<strong>{error}</strong>}</div>
-  {q&&<div className={styles.results}><div className={styles.summary}><b>AI 검수 {q.ai} · {q.second}</b>
+  </>}
+  {q&&tab!=='history'&&<div className={styles.results}><div className={styles.summary}><b>AI 검수 {q.ai} · {q.second}</b>
    {[['',q.audit.length],['기반영',q.covered],['보완 완료',q.fixed],['확인 필요',q.open]].map(([k,n])=><button type="button" key={k} aria-pressed={filter===k} onClick={()=>F(k)}>{k||'전체'} {n}</button>)}</div>
    <small>검수한 항목 기준입니다. 제출 자격과 증빙 확인은 별도입니다. 문단 번호는 DOCX의 빈 문단을 제외한 순서입니다.</small>
    {!q.audit.length&&<p>자동 대조할 항목을 찾지 못했습니다. 원문 검토가 필요합니다.</p>}
-   {q.audit.filter(e=>!filter||e.state===filter).map((e,i)=><details key={e.label+i}><summary><b data-state={e.state}>{e.state}</b>{e.label} <small>· {e.method}</small></summary>
+   {q.audit.filter(e=>!filter||e.state===filter).map((e,i)=><details key={e.label+'-'+e.ref.line+i}><summary><b data-state={e.state}>{e.state}</b>{e.label} <small>· {e.method}</small></summary>
     <p>{e.ref.file} · 추출 {e.ref.line}행<br/>{e.ref.quote}</p>
     {e.change&&<><h4>최초 검수</h4><Evidence check={e.before}/><p className={styles.change}><strong>추가 문장</strong>　{e.change}</p></>}
     {e.reason&&<p>{e.reason}</p>}<h4>최종 문서 근거</h4><Evidence check={e.after}/>
