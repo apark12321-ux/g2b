@@ -39,7 +39,7 @@ export default function Proposal(){
    <label>전자투찰 예정액 (원)<input name="electronic" inputMode="numeric" pattern="[0-9,]+" placeholder="대조용"/></label>
    <label><input type="checkbox" name="confirmed"/> 가격 확정</label>
    <h2>기술제안서 및 견적서</h2>
-   <label>제안서 디자인<select name="format"><option value="portrait">세로형 · 보라색 보고서</option><option value="landscape">가로형 · 파란색 발표형</option></select></label>
+   <label>제안서 디자인<select name="format"><option value="portrait">세로형 · 후미디어 기술제안서</option><option value="landscape">가로형 · 후미디어 발표 제안서</option></select></label>
    <label>영상 총시간 (시간)<input type="number" step="any" min="0.01" name="hours" placeholder="요청서 분량 자동 적용"/></label>
    <label>부가세<select name="tax"><option value="10">10%</option><option value="0">0%</option></select></label>
    <label>총액 할인 (원)<input name="discount" type="number" min="0" defaultValue="0"/></label>
