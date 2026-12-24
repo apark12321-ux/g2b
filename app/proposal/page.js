@@ -1,11 +1,13 @@
 'use client';
+import Flow,{readFlow} from './Flow';
 import Inspect from '@/components/Inspect';
 import {useEffect,useState} from 'react';
 export default function Proposal(){
+ const [events,setEvents]=useState([]),[runId,setRunId]=useState(0);
  const [list,L]=useState([]),[key,K]=useState(''),[result,R]=useState(null),[error,E]=useState(''),[busy,B]=useState(false);
  useEffect(()=>{K(new URLSearchParams(location.search).get('key')||'');fetch('/api/proposal').then(r=>r.json()).then(d=>Array.isArray(d)?L(d):E(d.error)).catch(()=>E('공고 조회 실패'));},[]);
  async function run(e){
-  e.preventDefault();E('');B(true);
+  e.preventDefault();E('');B(true);R(null);setEvents([]);setRunId(x=>x+1);
   const download=e.nativeEvent.submitter.value==='zip',f=new FormData(e.currentTarget),body=new FormData();
   const v=k=>f.get(k),amount=k=>v(k)?Number(v(k).replaceAll(',','')):null;
   const input={key,title:v('title')||'',text:v('text'),price:amount('price'),electronic:amount('electronic'),download};
@@ -16,23 +18,25 @@ export default function Proposal(){
   for(const field of ['source','template'])for(const file of f.getAll(field))if(file.size){bytes+=file.size;body.append(field,file);}
   try{
    if(bytes>4100000)throw Error('직접 업로드 합계 4MB 초과 · 원문 텍스트를 붙여 넣어 주세요.');
-   const res=await fetch('/api/proposal',{method:'POST',body});
+   const res=await fetch('/api/proposal',{method:'POST',headers:{Accept:'application/x-proposal-stream'},body});
    if(!res.ok)throw Error((await res.json()).error);
+   const data=await readFlow(res,event=>setEvents(prev=>[...prev,event]));
    if(download){
-    const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download=(key||'직접입력')+'_제안서_검토용.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-   }else R(await res.json());
+    const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=(key||'직접입력')+'_제안서_검토용.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   }else R(data);
   }catch(err){E(err.message||'작성 실패');}finally{B(false);}
  }
  return <div className="pick">
   <h1>제안서 작업실</h1><p>공고·제안요청서 분석, 제출 문서 작성 및 검수</p>
-  <div className="pickgrid"><form onSubmit={run} onChange={()=>R(null)}><fieldset disabled={busy}>
+  <Flow key={runId} busy={busy} error={error} events={events}/>
+  <div className="pickgrid"><form onSubmit={run} onChange={()=>{R(null);setEvents([]);E('');}}><fieldset disabled={busy}>
    <section><h2>공고 및 원문</h2>
    <select aria-label="공고" value={key} onChange={e=>K(e.target.value)}><option value="">직접 입력</option>{key&&!list.some(x=>x.key===key)&&<option value={key}>{key}</option>}{list.map(b=><option value={b.key} key={b.key}>{b.title} · {b.key}</option>)}</select>
    {!key&&<input name="title" aria-label="사업명" required placeholder="사업명"/>}
    <label>추가 원문 · PDF, HWP, HWPX, DOCX, TXT, XLSX<input name="source" type="file" multiple accept=".pdf,.hwp,.hwpx,.docx,.txt,.xlsx"/></label>
    <textarea name="text" rows="6" aria-label="원문 보완" placeholder="공고문, 배점표, 제출 서식 등 원문 보완"/>
    {key&&<label><input type="checkbox" name="refresh"/> 저장된 첨부파일 다시 읽기</label>}
-   <label><input type="checkbox" name="ai" key={key} defaultChecked={!!key}/> AI 과업별 작성 및 원문 대조 검수</label><small>공고명, 과업·배점 발췌문 및 생성한 문안을 Gemini 또는 Claude에 전송합니다. 민감 자료는 해제 후 사용하세요.</small>
+   <label><input type="checkbox" name="ai" key={key} defaultChecked={!!key}/> AI 작성 · 자동 보완 · 재검수</label><small>공고명, 과업·배점 발췌문 및 생성한 문안을 Gemini 또는 Claude에 전송합니다. 민감 자료는 해제 후 사용하세요.</small>
    </section><section key={key}><h2>참여 및 가격</h2>
    <label><input name="approved" type="checkbox" defaultChecked={list.find(x=>x.key===key)?.status==='join'}/> 이번 문서 참여 승인</label>
    <label>가격제안서 금액 (원)<input name="price" inputMode="numeric" pattern="[0-9,]+" placeholder="미확정"/></label>

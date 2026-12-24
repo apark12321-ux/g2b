@@ -19,6 +19,10 @@ try{
   const cookie=setCookie.split(';')[0],get=route=>fetch(fixture.url+route,{headers:{Cookie:cookie}});
   eq((await get('/api/reset')).status,405,'GET 초기화 차단');
   const sample={key:'TEST-01',text:'평가 배점표\n기획 80점\n가격 20점\n영상 제작 및 검수\n제출 서식 1 신청서'};
+  const live=await fetch(fixture.url+'/api/proposal',{method:'POST',headers:{Cookie:cookie,Origin:fixture.url,Accept:'application/x-proposal-stream','Content-Type':'application/json'},body:JSON.stringify(sample)});
+  const stages=(await live.text()).trim().split('\n').map(x=>JSON.parse(x));
+  eq(stages.map(e=>e.step).join(','),'read,write,render,audit,match,fix,verify,result,done','실시간 검수 분기 및 종료');
+  eq(stages.at(-1).data.quality.ai,'사용 안 함','AI 비활성 상태');
   const result=await post('/api/proposal',sample,{cookie});
   eq(result.status,200,'배점 분석 응답');eq((await result.json()).total,100,'배점 합계');
   const archive=await post('/api/proposal',{...sample,download:true},{cookie});
