@@ -9,6 +9,7 @@ export default function Proposal(){
   const download=e.nativeEvent.submitter.value==='zip',f=new FormData(e.currentTarget),body=new FormData();
   const v=k=>f.get(k),amount=k=>v(k)?Number(v(k).replaceAll(',','')):null;
   const input={key,title:v('title')||'',text:v('text'),price:amount('price'),electronic:amount('electronic'),download};
+  input.studio={format:v('format'),hours:amount('hours')||undefined,discount:amount('discount')||0,tax:v('tax')};
   for(const k of ['approved','confirmed','ai','refresh'])input[k]=!!v(k);
   body.set('input',JSON.stringify(input));
   let bytes=new Blob([input.text]).size;
@@ -37,15 +38,24 @@ export default function Proposal(){
    <label>가격제안서 금액 (원)<input name="price" inputMode="numeric" pattern="[0-9,]+" placeholder="미확정"/></label>
    <label>전자투찰 예정액 (원)<input name="electronic" inputMode="numeric" pattern="[0-9,]+" placeholder="대조용"/></label>
    <label><input type="checkbox" name="confirmed"/> 가격 확정</label>
+   <h2>기술제안서 및 견적서</h2>
+   <label>제안서 디자인<select name="format"><option value="portrait">세로형 · 보라색 보고서</option><option value="landscape">가로형 · 파란색 발표형</option></select></label>
+   <label>영상 총시간 (시간)<input type="number" step="any" min="0.01" name="hours" placeholder="요청서 분량 자동 적용"/></label>
+   <label>부가세<select name="tax"><option value="10">10%</option><option value="0">0%</option></select></label>
+   <label>총액 할인 (원)<input name="discount" type="number" min="0" defaultValue="0"/></label>
+   <small>영상 분량에 비례해 산정하며 월 단위 투입량은 기준의 50% 이상을 적용합니다. 엑셀에서 인원·투입량·단가를 수정할 수 있습니다. 투찰 금액은 별도로 확정하세요.</small>
    <details><summary>기관 지정 DOCX 서식</summary><p>한 덩어리로 입력한 치환 필드를 지원합니다.</p><small>{'{{사업명}} {{공고번호}} {{수요기관}} {{회사명}} {{사업자등록번호}} {{제안금액}}'}</small><input type="file" name="template" multiple accept=".docx"/></details>
    </section>
    <div className="actions"><button value="review">분석 · 검수</button><button className="blue" value="zip">제안서 ZIP 작성</button></div>
    <p role="status">{busy?'원문 분석 및 문서 작성 중…':error}</p></fieldset></form>
-   <div>{!result?<section><h2>제출 문서 구성</h2>{['공고 분석서 · 배점표','참가 등록 및 서식','정량제안서 · 증빙 목록','정성제안서 · 평가 항목별 수행 계획','가격제안서','익명 평가본','발표자료 PPTX','검수표 · 미비 사항'].map((s,i)=><p className="pickrow" key={s}><strong>0{i+1}</strong>{s}</p>)}<small>모든 파일은 검토용입니다. 실제 투찰·날인·제출은 진행하지 않습니다. ZIP 작성 시 최신 자료로 다시 생성하며 최종 검수 결과는 ZIP에 포함됩니다.</small></section>:<Review d={result}/>}<Inspect/></div>
+   <div>{!result?<section><h2>제출 문서 구성</h2>{['공고 분석서 · 배점표','참가 등록 및 서식','정량제안서 · 증빙 목록','정성제안서 · 평가 항목별 수행 계획','가격제안서','익명 평가본','발표자료 PPTX','검수표 · 미비 사항','기술제안서 PPTX','견적서 XLSX'].map((s,i)=><p className="pickrow" key={s}><strong>{String(i+1).padStart(2,'0')}</strong>{s}</p>)}<small>모든 파일은 검토용입니다. 실제 투찰·날인·제출은 진행하지 않습니다. ZIP 작성 시 최신 자료로 다시 생성하며 최종 검수 결과는 ZIP에 포함됩니다.</small></section>:<Review d={result}/>}<Inspect/></div>
   </div></div>;
 }
 function Review({d}){
- return <><section><small>{d.mode} · 회사 자료 v{d.revision}</small><h2>{d.decision} · {d.fit.budget.label}</h2><p>{d.title}</p>
+ const q=d.studio.quote,won=x=>x==null?'미산정':x.toLocaleString('ko-KR')+'원';
+ return <><section><h2>예상 견적 · {won(q.final)}</h2><small>{q.source} · {q.hours?.toFixed(2)??'미확인'}시간</small>
+ {q.rows.map(x=><p key={x.label}>{x.label} · {x.people}명 × {x.units}{x.hourly?'시간':' M/M'} × {won(x.unitPrice)} = {won(x.amount)}</p>)}
+ <strong>공급가 {won(q.supply)} · 세액 {won(q.vat)} · 할인 {won(q.discount)}</strong></section><section><small>{d.mode} · 회사 자료 v{d.revision}</small><h2>{d.decision} · {d.fit.budget.label}</h2><p>{d.title}</p>
  <h3>자동 검수 · {d.problems.length}건</h3>{d.problems.map(x=><p key={x} className="warnpick">{x}</p>)}<small>본문 예상 {d.estimate}쪽 · 출력 후 실측 필요</small></section>
  <section><h2>배점 후보 · {d.total}점</h2>{d.r.scores.map((x,i)=><p key={i}><strong>{x.points}점</strong> {x.label}<br/><small>{x.file} · 추출 {x.line}행</small></p>)}
  {Object.entries({eligibility:'참가자격',tasks:'과업',submission:'제출 조건',forms:'서식'}).map(([k,v])=><details key={k}><summary>{v} · {d.refs[k].length}</summary>{d.refs[k].map((s,i)=><p key={i}>{s}</p>)}</details>)}</section>

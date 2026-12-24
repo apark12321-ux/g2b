@@ -1,3 +1,4 @@
+import {basis,params,requirements,estimate} from '@/lib/studio.mjs';
 import {db} from '@/lib/supabase';
 import {getKnowledgeCompany} from '@/lib/company-store';
 import {collectMaterials} from '@/lib/analyze';
@@ -8,7 +9,7 @@ import {askJson} from '@/lib/ai';
 import {z} from 'zod';
 export const maxDuration=180;
 const amount=z.number().int().positive().max(1e15).nullable().optional();
-const schema=z.object({key:z.string().max(160),title:z.string().max(300).optional(),text:z.string().max(400000).default(''),price:amount,electronic:amount,approved:z.boolean().optional(),confirmed:z.boolean().optional(),download:z.boolean().optional(),ai:z.boolean().optional(),refresh:z.boolean().optional()});
+const schema=z.object({studio:params.optional(),key:z.string().max(160),title:z.string().max(300).optional(),text:z.string().max(400000).default(''),price:amount,electronic:amount,approved:z.boolean().optional(),confirmed:z.boolean().optional(),download:z.boolean().optional(),ai:z.boolean().optional(),refresh:z.boolean().optional()});
 const fail=(error,status=400)=>Response.json({error},{status});
 export async function GET(){
  const {data,error}=await db().from('bids').select('key,title,status,close_at,price,org').order('created_at',{ascending:false}).limit(500);
@@ -38,14 +39,27 @@ export async function POST(req){
    extra.push(...result.texts,...result.pdfTexts);issues.push(...result.skipped);
   }
   let r=bid.analysis?.rubric;
-  if(r?.version!==2||!r?.sources?.length||input.refresh){
+  if(!r?.spec||r?.version!==2||!r?.sources?.length||input.refresh){
    const m=await collectMaterials(bid.files||[],Date.now()+45000);
+   const saved=r;
    r=extractRubric([...m.texts,...m.pdfTexts],m.status.filter(x=>!x.status.includes('읽음')||x.status.includes('않음')).map(x=>x.name+' · '+x.status));
+   if(!r.sources.length&&saved?.sources?.length)r=saved;
+   else r.spec=requirements([...m.texts,...m.pdfTexts]);
   }
   const more=extractRubric(extra,issues);
   for(const key of Object.keys(more).filter(k=>Array.isArray(more[k])))r[key]=[...(r[key]||[]),...more[key]];
   if(!r.details)consolidate(r);
+  const spec=extra.some(x=>/제안\s*요청/.test(x.name))||!r.spec?.file?requirements(extra):r.spec;
+  if(spec.scores?.length){r.scores=spec.scores;r.details=[];r.issues=r.issues.filter(s=>!s.startsWith('상위 기술'));}
   const model=plan(bid,profile,r,input);
+  let settings;
+  try{
+   const {data}=await db().from('app_settings').select('value').eq('key','quotation_reference_v1').maybeSingle();
+   if(data)settings=basis.parse(JSON.parse(data.value));
+  }catch{}
+  const quote=estimate(spec,settings,input.studio,input.price);
+  model.studio={spec,quote,format:input.studio?.format||'portrait',title:bid.title,org:bid.demand_org||bid.org||'수요기관 확인 필요'};
+  model.problems.push(...quote.warnings);
   let mode='규칙 기반';
   if(input.ai&&r.tasks.length){
    try{
@@ -54,6 +68,7 @@ export async function POST(req){
     let timer;
     const reply=await Promise.race([askJson(prompt,{maxTokens:6000}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),40000)})]).finally(()=>clearTimeout(timer));
     const paragraphs=z.array(z.string().min(50).max(1000).refine(s=>!/https?:|보유하고|수상한|수행한 바/.test(s)&&(!/\d/.test(s)||s.match(/[\d,]+/g).every(n=>r.tasks.some(t=>t.quote.includes(n)))))).length(sections.length).parse(reply.paragraphs);
+    model.copy=paragraphs;
     sections.forEach((a,i)=>a.splice(-1,0,paragraphs[i]));
     model.anonymous=model.qualitative.map(a=>a.map(s=>mask(s,profile)));
     model.estimate+=Math.ceil(paragraphs.join('').length/1100);
