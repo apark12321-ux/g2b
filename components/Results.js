@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 const won=x=>x==null?'미공개':x.toLocaleString('ko-KR')+'원';
-export default function Results({bid}){
+export default function Results({bid,onResult}){
  const [back,history]=useState([]);
  const [term,T]=useState(bid?.key||''),[kind,K]=useState(bid?.matched_rules?.find(k=>k.startsWith('kind:'))?.slice(5)||'servc'),[days,D]=useState(1),[result,R]=useState(),[busy,B]=useState(false),[msg,M]=useState(''),[winner,W]=useState('');
  async function lookup(s=term,page=1,trail=[]){
@@ -11,7 +11,7 @@ export default function Results({bid}){
   const query=m?{no:m[1],ord:m[2]}:{term:s.trim(),days};
   try{
    const r=await fetch('/api/results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...query,kind,page})});
-   const data=await r.json();if(!r.ok)throw Error(data.error);R(data);
+   const data=await r.json();if(!r.ok)throw Error(data.error);R(data);onResult?.(data);
   }catch(e){M(e.message)}finally{B(false)}
  }
  return <section><h2>개찰·낙찰 조회</h2>

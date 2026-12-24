@@ -1,3 +1,4 @@
+import {recordRun} from '@/lib/progress-store';
 import {lessonSchema,course,educational,lesson} from '@/lib/lesson.mjs';
 import {shortlist,applyProofs,validateProofs,proofRules} from '@/lib/evidence.mjs';
 import {reviewFiles} from '@/lib/recheck.mjs';
@@ -144,7 +145,7 @@ async function execute(req,emit){
    else model.problems.push('디자인 원본 미등록 · 기본 도형 적용');
   }
   const final=await reviewFiles({model,profile,refs,render:()=>draftFiles(model,profile,r),ask:input.ai?askJson:null,emit,deadline});
-  if(!input.download)return Response.json({title:bid.title,r,revision,mode,...model});
+  if(!input.download){await recordRun(input.key,model,mode,false);return Response.json({title:bid.title,r,revision,mode,...model});}
   const fields={'사업명':bid.title,'공고번호':input.key,'수요기관':bid.demand_org||bid.org,'회사명':profile.legalName,'사업자등록번호':profile.businessNumber,'제안금액':model.docPrice};
   let filled;
   try{filled=await Promise.all(templates.map(async file=>fillForm(new Uint8Array(await file.arrayBuffer()),fields)));}
@@ -160,6 +161,7 @@ async function execute(req,emit){
   }
   const archive=await pack(model,profile,r,filled,final);
   if(archive.length>4400000)return fail('ZIP 용량 초과 · 지정 서식을 나누어 주세요.',413);
+  await recordRun(input.key,model,mode,true);
   return new Response(archive,{headers:{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="proposal-review.zip"','Cache-Control':'private, no-store'}});
  }catch{return fail('원문 처리 또는 문서 생성 실패 · 파일 형식과 회사 자료를 확인해 주세요.',500);}
 }
