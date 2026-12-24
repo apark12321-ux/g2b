@@ -1,3 +1,5 @@
+import {save} from '@/lib/progress-store';
+import {db} from '@/lib/supabase';
 import {getKnowledgeCompany} from '@/lib/company-store';
 import {kindMap,readResult,shapeRank,shapeAward,market} from '@/lib/results.mjs';
 import {z} from 'zod';
@@ -67,6 +69,16 @@ export async function POST(req){
   if(openings.some(x=>x.status?.includes(state))){
    try{const list=await request(op+method,{bidNtceNo:no,bidNtceOrd:ord});reasons.push(...list.rows.filter(x=>x.bidNtceOrd===ord).map(x=>x[field]).filter(Boolean));}catch{warnings.push(state+' 사유 조회 실패');}
   }
+ }
+ if(page===1){
+  const key=no+'-'+ord;
+  try{
+   const {data,error}=await db().from('bids').select('key,matched_rules').eq('key',key).maybeSingle();
+   if(error)throw error;
+   if(data&&(data.matched_rules?.find(x=>x.startsWith('kind:'))||'kind:servc')==='kind:'+kind){
+    await save(key,'result',{at:new Date().toISOString(),openings:openings.length,awards:awards.length,ranks:ranks.length,partial:!!warnings.length});
+   }
+  }catch{warnings.push('진행 기록 저장 실패')}
  }
  return Response.json({no,ord,page,openings,awards,ranks,reasons,warnings,registered:String(number||'').replace(/\D/g,'').length===10,total:results[2].value?.total||0});
 }

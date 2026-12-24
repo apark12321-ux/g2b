@@ -20,7 +20,7 @@ export async function GET(req) {
 }
 
 // POST: 사이트의 '지금 수집' 버튼, 화면의 자동 복구
-export async function POST() {
-  const run = await runCollect(OPTS);
+export async function POST(req) {
+  const run = await runCollect(new URL(req.url).searchParams.get('quiet')==='1'?{...OPTS,quiet:true}:OPTS);
   return NextResponse.json(run, { status: run.error ? 500 : 200 });
 }

@@ -27,7 +27,8 @@ export default function Proposal(){
   }catch(err){E(err.message||'작성 실패');}finally{B(false);}
  }
  return <div className="pick">
-  <h1>제안서 작업실</h1><p>공고·제안요청서 분석, 제출 문서 작성 및 검수</p>
+  <h1>제안서 작업실</h1>
+  {key&&<nav className="bidtrail">{[['analysis','공고 분석'],['review','검수 현황'],['submit','제출 준비'],['results','개찰 조회']].map(([s,n])=><a key={s} href={'/?key='+encodeURIComponent(key)+'&step='+s}>{n}</a>)}</nav>}<p>공고·제안요청서 분석, 제출 문서 작성 및 검수</p>
   <Flow key={runId} busy={busy} error={error} events={events}/>
   <div className="pickgrid"><form onSubmit={run} onChange={()=>{R(null);setEvents([]);E('');}}><fieldset disabled={busy}>
    <section><h2>공고 및 원문</h2>

@@ -1,0 +1,68 @@
+@media screen{
+:root{--paper:#f3f6fa;--ink:#14263f;--muted:#53677e;--line:#dfe6ef;--indigo:#245cdb;--radius:16px}
+body{font-family:"Segoe UI Variable","Pretendard","Malgun Gothic",sans-serif;background:var(--paper);color:var(--ink)}
+.wrap,.pickhead>div{max-width:1200px}
+.pickhead{background:#fff;border-bottom:1px solid var(--line)}
+.pickhead b{background:#152d4c;color:#63f1ca}
+.pickhead .desk{display:flex;gap:6px;margin:auto}
+.desk a,.bidtrail a{padding:10px 14px;font-size:16px;font-weight:650;color:#455b74;border-radius:10px}
+.desk a[aria-current],.desk a:hover,.bidtrail a:hover{background:#eaf1ff;color:#1a50c3}
+.pickhead aside .pill{font-size:14px;padding:8px}
+.pickhead aside a[href="/proposal"],.pickhead aside a[href="/bidpick"]{display:none}
+.bidtrail{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.bidtrail a{background:white;border:1px solid var(--line)}
+.pick h1,.ovtitle h1{font-size:clamp(24px,2.3vw,30px);line-height:1.35;letter-spacing:-.045em;margin:0}
+.pick section,.panel,.report,.bid,.journey,.metrics,.sections{box-shadow:0 3px 10px #20375606;border:1px solid var(--line);border-radius:16px;background:white}
+.picktabs{background:#e5ecf5;padding:5px;border-radius:14px;margin-top:16px}
+.picktabs button:not(.blue){background:transparent;color:#3c536d}
+.pick button.blue,.pick .blue,.btn.primary,.sections button.on{background:var(--indigo);color:white}
+.pick :is(input:not([type=checkbox],[type=radio]),select,textarea),.selector>*{border:1px solid #cdd8e6;border-radius:10px;font-size:16px;color:var(--ink);background:white}
+:focus-visible{outline:3px solid #5c90ff;outline-offset:2px}
+#notice-tabs{scroll-margin-top:calc(var(--nav-h) + 8px)}
+.overview{margin:8px 0 22px;line-height:1.5}
+.ovtitle,.stitle,.metrics a{display:flex;align-items:center;gap:12px}
+.ovtitle h1,.stitle strong{margin-right:auto}
+.ovtitle span,.ovmeta,.stage p{color:var(--muted)}
+.overview button:where(:not(.pick button)){cursor:pointer;font:inherit;font-weight:650;border:0;padding:10px 15px;border-radius:10px;background:#e4edff;color:#164eba}
+.overview .ovtitle button:where(:not(.pick button)){background:#245cdb;color:white}
+.overview button:disabled{opacity:.6;cursor:wait}
+.metrics,.rail,.selector{display:grid;gap:12px}
+.metrics{grid-template-columns:repeat(4,1fr);margin:18px 0;gap:0;padding:14px 0}
+.metrics a{justify-content:space-between;padding:0 24px;color:#465d76;font-weight:600}
+.metrics a+a{border-left:1px solid var(--line)}
+.metrics a:hover,.metrics a:nth-child(2) strong{color:#215be1}
+.metrics strong{font-size:25px;color:var(--ink);font-variant-numeric:tabular-nums}
+.metrics a:nth-child(3) strong{color:#037758}
+.metrics a:last-child strong{color:#bb5315}
+.journey{padding:24px}
+.selector{grid-template-columns:1fr 2.7fr}
+.selector>*{width:100%;min-width:0;padding:11px}
+.journey h2{font-size:22px;letter-spacing:-.035em;margin:20px 0 4px}
+.ovmeta{font-size:15px}
+.rail{grid-template-columns:repeat(6,1fr);margin:22px 0 16px;gap:18px}
+.overview .rail button:where(:not(.pick button)){display:grid;justify-items:center;align-content:center;gap:5px;position:relative;background:white;color:#435975;border:1px solid #d6e0ed;padding:14px 3px;border-radius:14px}
+.rail svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
+.rail button+button:before{content:'→';position:absolute;right:100%;width:20px;top:42%;color:#8599b5}
+.rail span{font-size:14px;font-weight:600}
+.overview .rail button.complete{color:#057158;background:#f1fcf8;border-color:#b9e5d9}
+.overview .rail button:is(.upnext,[aria-pressed=true],:hover){color:#144ab7;background:#eff5ff;border-color:#82abf4}
+.overview .rail button[aria-pressed=true]{box-shadow:0 0 0 2px #2863db}
+.stage{background:#f4f7fc;border-radius:14px;padding:18px 20px}
+.stitle strong{font-size:19px}
+.stage p{margin:10px 0;white-space:pre-line}
+.stage a{color:#184fc4;font-weight:700;display:inline-block;margin:8px 14px 8px 0}
+.stage label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px;padding:8px 0}
+.stage input[type=checkbox]{width:20px;height:20px;accent-color:#225ed9}
+.journey [role=alert]{color:#a43719}
+@media(min-width:1001px){.pickbar{display:none}body{padding-bottom:0}}
+@media(max-width:1000px){.pickhead .desk{display:none}.pickhead aside a[href="/proposal"]{display:flex}.rail{grid-template-columns:repeat(3,1fr)}.rail button:nth-child(4):before{display:none}.metrics a{padding:0 12px}}
+@media(max-width:700px){
+.wrap{padding-inline:12px}.journey,.stage{padding:14px}.selector{grid-template-columns:100%;gap:8px}
+.ovtitle,.stitle{flex-wrap:wrap;gap:6px}.ovtitle span{order:3;width:100%;font-size:14px}
+.metrics{grid-template-columns:1fr 1fr;margin:12px 0;row-gap:8px}.metrics a{font-size:14px;gap:4px}.metrics a:nth-child(3){border:0}.metrics strong{font-size:21px}
+.journey h2{font-size:19px;margin-top:14px}.ovmeta{font-size:14px}
+.rail{gap:10px;margin:16px 0}.overview .rail button:where(:not(.pick button)){font-size:14px;padding:10px 1px;gap:3px}.rail span{font-size:13px}.rail button+button:before{width:12px;font-size:12px}
+.rail svg{width:21px;height:21px}.bidtrail a{padding:8px;font-size:14px}
+}
+}
+@media print{.overview,.bidtrail{display:none}}

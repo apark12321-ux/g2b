@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./pick.css";
+import "./overview.css";
 import Nav from "@/components/Nav";
 import RegisterSW from "@/components/RegisterSW";
 import PyjLogo from "@/components/PyjLogo";

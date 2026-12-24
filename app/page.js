@@ -1,4 +1,5 @@
 "use client";
+import Overview from '@/components/Overview';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/components/api";
 import { at, dday, money, when } from "@/components/format";
@@ -345,7 +346,8 @@ export default function Home() {
 
   return (
     <>
-      <div className="top" ref={topRef} data-view={section}>
+      {section==='schedule'&&data&&<Overview data={data} collect={collect} collecting={collecting||healing} analyze={analyze} working={working} failed={failed}/>}
+      <div id="notice-tabs" className="top" ref={topRef} data-view={section}>
         <div className="gnb">
           <div className="sections" role="tablist">
             <button role="tab" aria-selected={section === "find"} className={section === "find" ? "on" : ""} onClick={() => { setSection("find"); toTop(); }}>
@@ -963,7 +965,7 @@ function ReportCard({ bid: b, onUpdate, an, focused, section, say, model, onMode
 
       </header>
 
-      <div style={{padding:"12px 20px"}}><a className="btn primary" href={"/proposal?key="+encodeURIComponent(b.key)}>배점 분석 · 제안서 작성</a></div>
+      <div style={{padding:"12px 20px"}}><a className="btn primary" href={"/proposal?key="+encodeURIComponent(b.key)}>배점 분석 · 제안서 작성</a> <a className="btn" href={"/?key="+encodeURIComponent(b.key)}>진행 현황</a></div>
       {r && !an.working && (
         <p className="rp-meta">
           <span><b>{clientOf(b)}</b>{/조달청/.test(b.org || "") && b.demand_org ? " (조달청 대행)" : ""}</span>
@@ -1433,6 +1435,7 @@ function ReportCard({ bid: b, onUpdate, an, focused, section, say, model, onMode
 
       {r && !an.working && <details className="rp-fold"><summary>첨부 문서 <small>{(b.files || []).length}개</small></summary>
         
+        <a className="btn" href={"/?key="+encodeURIComponent(b.key)}>진행 현황</a>
         <Files files={b.files || []} detailUrl={b.url} loading={an.working} />
         {fs.length > 0 && (
           <ul className="fstat">

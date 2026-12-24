@@ -19,7 +19,7 @@ export default function PickCard({bid:b,stored,people,save,selectOrg}){
  {(b.analysis?.review?.checklist||[]).map((x,i)=><p key={i}>{typeof x==='string'?x:x.title}</p>)}
  {b.files?.map((x,i)=><p key={i}><a href={'/api/file?u='+encodeURIComponent(x.url)+'&n='+encodeURIComponent(x.name)}>{x.name}</a></p>)}
  </details>
- <div className="actions"><a className="launch blue" href={href}>분석 · 제안서</a><button onClick={()=>R(!result)}>개찰 조회</button></div>
+ <a className="launch" href={"/?key="+encodeURIComponent(b.key)}>진행 현황</a><div className="actions"><a className="launch blue" href={href}>분석 · 제안서</a><button onClick={()=>R(!result)}>개찰 조회</button></div>
  {result&&<Results bid={b}/>}
  <h3>업무 기록</h3>
  <div className="actions"><select aria-label="진행 단계" value={card.stage} onChange={e=>change('stage',e.target.value)}>{stages.map(x=><option key={x}>{x}</option>)}</select>
