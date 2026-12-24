@@ -22,3 +22,8 @@ test('발표본 증빙 분리 및 사업별 교안',async()=>{
  assert.ok(!(await read(true)).includes('가상대학교'));
  const demo=await read(false,true);assert.ok(demo.includes('회계 기초')&&!demo.includes('불량률'));
 });
+import {extractRubric} from '../lib/rubric.mjs';
+test('입찰유의서의 명시적 기술 가격 비율 우선 적용',()=>{
+ const r=extractRubric([{name:'요청서',text:'평가항목 및 배점기준 14\n점 수\n100점\n90점\n10점\n업무구성의 적절성 25점'},{name:'유의서',text:'평가 방법 기술 가격 종합평가(기술:가격= 90:10)'}]);
+ assert.deepEqual(r.scores.map(x=>x.points),[90,10]);assert.ok(r.details.length);
+});
