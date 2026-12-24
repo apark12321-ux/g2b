@@ -33,7 +33,7 @@ test('파일 반영 실패는 재검수 보류, 횟수 충돌은 덮어쓰지 �
  assert.equal(x.quality.open,1);assert.deepEqual(x.patches,{});
 });
 test('AI 재검수 반려 시 미해결 유지',async()=>{
- const m=await execute(body,body.replace('안전성',''),async q=>q.includes('invalid')?{invalid:[1]}:{findings:[]});
+ const m=await execute(body,body.replace('안전성',''),async q=>q.includes('conflicts')?{conflicts:[{id:1,source:'안전성 항목',patch:'판정 근거',reason:'상충 검토 테스트'}]}:{findings:[]});
  assert.equal(m.quality.open,1);assert.equal(m.quality.fixed,0);
 });
 test('부정 표현과 숫자 오인 방지',()=>{
@@ -42,4 +42,9 @@ test('부정 표현과 숫자 오인 방지',()=>{
 test('복수 근거가 모인 쪽을 우선 표시',()=>{
  const hits=lookup([{page:5,value:'학습목표'},{page:16,value:'학습목표·교과 연계·안전성'}],['학습목표','교과 연계','안전성']);
  assert.deepEqual(hits.matches.map(x=>x.page),[16]);
+});
+
+test('AI가 인용한 근거가 원문에 없으면 허위 누락 지적 제외',async()=>{
+ const m=await execute(body,body.replace('안전성',''),async q=>q.includes('conflicts')?{conflicts:[{id:1,source:'존재하지 않는 조항',patch:'판정 근거',reason:'근거 없는 지적'}]}:{findings:[]});
+ assert.equal(m.quality.open,0);assert.equal(m.quality.fixed,1);
 });
