@@ -48,12 +48,15 @@ export default function Proposal(){
    </section>
    <div className="actions"><button value="review">분석 · 검수</button><button className="blue" value="zip">제안서 ZIP 작성</button></div>
    <p role="status">{busy?'원문 분석 및 문서 작성 중…':error}</p></fieldset></form>
-   <div>{!result?<section><h2>제출 문서 구성</h2>{['공고 분석서 · 배점표','참가 등록 및 서식','정량제안서 · 증빙 목록','정성제안서 · 평가 항목별 수행 계획','가격제안서','익명 평가본','발표자료 PPTX','검수표 · 미비 사항','기술제안서 PPTX','견적서 XLSX'].map((s,i)=><p className="pickrow" key={s}><strong>{String(i+1).padStart(2,'0')}</strong>{s}</p>)}<small>모든 파일은 검토용입니다. 실제 투찰·날인·제출은 진행하지 않습니다. ZIP 작성 시 최신 자료로 다시 생성하며 최종 검수 결과는 ZIP에 포함됩니다.</small></section>:<Review d={result}/>}<Inspect/></div>
+   <div>{!result?<section><h2>제출 문서 구성</h2>{['공고 분석서 · 배점표','참가 등록 및 서식','정량제안서 · 증빙 목록','정성제안서 · 평가 항목별 수행 계획','가격제안서','익명 평가본','발표자료 PPTX','검수표 · 미비 사항','기술제안서 PPTX','견적서 XLSX','사업별 교안 시안 PPTX','공고별 실적 및 증빙 대조'].map((s,i)=><p className="pickrow" key={s}><strong>{String(i+1).padStart(2,'0')}</strong>{s}</p>)}<small>모든 파일은 검토용입니다. 실제 투찰·날인·제출은 진행하지 않습니다. ZIP 작성 시 최신 자료로 다시 생성하며 최종 검수 결과는 ZIP에 포함됩니다.</small></section>:<Review d={result}/>}<Inspect/></div>
   </div></div>;
 }
 function Review({d}){
  const q=d.studio.quote,won=x=>x==null?'미산정':x.toLocaleString('ko-KR')+'원';
- return <><section><h2>예상 견적 · {won(q.final)}</h2><small>{q.source} · {q.hours?.toFixed(2)??'미확인'}시간</small>
+ const sel=d.selection;
+ return <>{sel&&<section><h2>수행실적 및 증빙 대조</h2><p>공고일 {sel.day||'확인 필요'} · 참가 후보 {sel.rule.required&&sel.day?sel.entry+'건 / 최소 '+sel.rule.required+'건':'미판정'} · 평가 후보 {sel.rule.review&&sel.day?sel.review+'건':'미판정'}</p>
+ <details><summary>관련 실적 {sel.items.length}건</summary>{sel.items.map(x=><p key={x.id}><strong>{x.entry?'참가 · ':''}{x.review?'평가 · ':''}{x.client}</strong> {x.title}<br/><small>{x.completedAt} · {won(x.amount)} · {x.proof.source}</small></p>)}</details>
+ <p>제출 전 증명서 발급일과 인정 범위를 확인하세요. ZIP의 내부 대조용 자료는 외부 제출에서 제외하세요.</p></section>}<section><h2>예상 견적 · {won(q.final)}</h2><small>{q.source} · {q.hours?.toFixed(2)??'미확인'}시간</small>
  {q.rows.map(x=><p key={x.label}>{x.label} · {x.people}명 × {x.units}{x.hourly?'시간':' M/M'} × {won(x.unitPrice)} = {won(x.amount)}</p>)}
  <strong>공급가 {won(q.supply)} · 세액 {won(q.vat)} · 할인 {won(q.discount)}</strong></section><section><small>{d.mode} · 회사 자료 v{d.revision}</small><h2>{d.decision} · {d.fit.budget.label}</h2><p>{d.title}</p>
  <h3>자동 검수 · {d.problems.length}건</h3>{d.problems.map(x=><p key={x} className="warnpick">{x}</p>)}<small>본문 예상 {d.estimate}쪽 · 출력 후 실측 필요</small></section>
